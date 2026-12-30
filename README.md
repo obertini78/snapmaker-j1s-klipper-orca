@@ -17,7 +17,12 @@ presets that ship with OrcaSlicer. A preset whose parent system preset is missin
 skipped silently during import. If presets are missing after the import, add the
 *Snapmaker J1* once in the printer setup wizard (vendor *Snapmaker*) and import again.
 
-1. Download [`dist/Snapmaker-J1-Klipper.orca_printer`](dist/Snapmaker-J1-Klipper.orca_printer).
+On the printer, use KlipperSnapmakerJ1 **v1.5.0 or newer**. Its `M109` waits the way the stock
+firmware does. With older versions, every toolchange also waits for the temperature to settle
+(see [ooze prevention](#printer-presets--snapmaker-j1-klipper-0x-nozzle)).
+
+1. Download [`dist/Snapmaker-J1-Klipper-1.4.9.orca_printer`](dist/Snapmaker-J1-Klipper-1.4.9.orca_printer).
+   Bundles of earlier releases stay in [`dist/`](dist). [`VERSIONS.md`](VERSIONS.md) lists the changes.
 2. In OrcaSlicer, choose **File → Import → Import Configs…** and select the file.
 3. Select the printer **Snapmaker J1 Klipper (0.x nozzle)** that matches your nozzle.
 4. Select a process **0.xx … @Snapmaker J1 Klipper (0.x nozzle)**, for example
@@ -88,12 +93,21 @@ is the Snapmaker original with two changes:
   macro would otherwise lift Z by 2 mm first and pull thin strings. It still lifts afterwards,
   in the parking position, so the new nozzle travels to the print 2 mm higher.
 - Printing continues as soon as the new nozzle is 5 °C below its target, without waiting for
-  the temperature to settle.
+  the temperature to settle. OrcaSlicer's `M109` that follows (see below) then waits only for
+  the last few degrees.
 
-The process presets switch OrcaSlicer's ooze prevention off (`ooze_prevention = 0`). A parked
-nozzle stays at its print temperature and is sealed by its parking position. **System process
-presets keep ooze prevention on:** they cool the parked nozzle by 70 °C and add a waiting `M109`
-to every tool selection, including the first one in all prints that use T1.
+The process presets keep OrcaSlicer's **ooze prevention on** (`ooze_prevention = 1`), like the
+system process presets. They inherit its settings: a parked nozzle cools by 70 °C
+(`standby_temperature_delta = -70`), and OrcaSlicer reheats it 90 s before it is needed
+(`preheat_time = 90`), while it is still sealed in its parking position. A nozzle that is not
+needed again in the print is switched off. A nozzle kept at full print temperature in its park
+builds up pressure and oozes when it leaves the park, and with the prime tower off nothing
+re-primes it.
+
+OrcaSlicer adds a waiting `M109` to every tool selection, including the first one in all prints
+that use T1. Since KlipperSnapmakerJ1 v1.5.0 this `M109` waits only until the nozzle is 1 °C
+below its target. The preheated nozzle is usually there already. If the print runs ahead of
+OrcaSlicer's time estimate, it waits only for the rest of the heat-up.
 
 ### What the start G-code does
 
@@ -105,7 +119,8 @@ to every tool selection, including the first one in all prints that use T1.
 - **Nozzle sealing:** each nozzle moves to the start of its prime line and is lowered to Z0, which seals it. Then it heats to its target. Priming starts as soon as the minimum temperature is reached.
 - **Prime line position:** prime lines run along Y in the X zones only one head can reach: T0 at X5, T1 at X319, symmetric around the bed centre X162. Each nozzle draws a fat line, steps over and draws a return line.
 - **Cool down and tear off:** the nozzle stays at the end of the prime line. The heater is off and the part cooling fan runs at 100 % until the nozzle reaches 200 °C. A jerk in X to the parking position then tears off the strand and seals the nozzle. With both nozzles priming together, the jerk stops 2 mm short of the parking positions and `G28 X` finishes the way.
-- **Print start:** after the tear-off the nozzle holds 180 °C, so OrcaSlicer can retract and unretract around its first travel. On the exact first point of the print, right before the first extrusion, it is lowered to Z0 and heats up there, sealed. The print starts as soon as the nozzle is 5 °C below its target temperature. It does not wait for the temperature to settle. **Exception:** with a prime tower, or with a system process preset and T1, OrcaSlicer needs the nozzle hot before its first travel. It then heats up sealed beside the prime line, waits for `M109`, and only touches down briefly on the start point.
+- **Second nozzle:** after priming, the nozzle that does not start the print parks at its standby temperature (first-layer temperature − 70 °C, for example 175 °C with `Generic PETG on Snapmaker J1`), and OrcaSlicer usually reheats it before its first use. **Exception:** if the first change to that nozzle comes less than about 90 s (OrcaSlicer's estimate) after the print start, OrcaSlicer inserts no preheat, and the nozzle reheats in its parking position during the toolchange, which takes roughly 30–60 s. Without ooze prevention it stays at print temperature. A filament *idle temperature* is not used here, only at toolchanges.
+- **Print start:** after the tear-off the nozzle holds 180 °C, so OrcaSlicer can retract and unretract around its first travel. On the exact first point of the print, right before the first extrusion, it is lowered to Z0 and heats up there, sealed. The print starts as soon as the nozzle is 5 °C below its target temperature. It does not wait for the temperature to settle. **Exception:** with a prime tower, or with ooze prevention (these presets and the system ones) in a print that uses T1, OrcaSlicer needs the nozzle hot before its first travel. It then heats up sealed beside the prime line, waits for `M109`, and only touches down briefly on the start point.
 - **Both nozzles used:** with both nozzles in use (and not an IDEX duplication/mirror plate), both nozzles prime **at the same time** in Klipper `dual_carriage` MIRROR mode.
 - **Scaling with the nozzle:** prime line height, width and amount scale with the nozzle diameter. They are capped at Klipper's `max_extrude_cross_section` (the default `4 × 0.4²` from `printer.cfg`).
 - **IDEX modes:** plate names containing `IDEXDupl`/`IDEXCopy`, `IDEXMirr` or `IDEXBack` switch the IDEX mode with `M605`, as in the original Snapmaker profiles.
@@ -228,7 +243,8 @@ the same `Elegoo PETG @System` and differs from `Generic PETG on Snapmaker J1` o
 | `src/filament/` | filament presets, used as is |
 | `build.ps1` | generates `profiles/` and `dist/` |
 | `profiles/` | generated single presets |
-| `dist/` | generated `.orca_printer` bundle |
+| `dist/` | generated `.orca_printer` bundles, one per release: `Snapmaker-J1-Klipper-<version>.orca_printer` (the unversioned `Snapmaker-J1-Klipper.orca_printer` is 1.4.8) |
+| `VERSIONS.md` | changes per release |
 
 Edit only `src/`, then run:
 
@@ -237,7 +253,9 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
 The build is deterministic: unchanged sources give byte-identical output. Bump
-`version` in `src/bundle.json` for every release.
+`version` in `src/bundle.json` for every release, add an entry to `VERSIONS.md`, and update the
+download link under *Install*. The build writes a new bundle file per version and keeps the
+earlier ones.
 
 ### The bundle format
 

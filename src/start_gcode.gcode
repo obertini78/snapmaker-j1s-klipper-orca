@@ -7,6 +7,8 @@
 ;           after priming the nozzle stays on the line end and cools to 200C (fans full),
 ;           jerks to its parking position, which tears off the strand and seals the nozzle,
 ;           is sealed again at the print start and reheats there;
+;           with ooze prevention the second nozzle parks at its standby temperature
+;           (print temperature + standby_temperature_delta), OrcaSlicer preheats it before use;
 ;           the print starts 5C below the target temperature;
 ;           prime lines along Y in the exclusive X zones (T0 X5 / T1 X319, symmetric around X162);
 ;           with both nozzles in use they prime together (dual_carriage MIRROR mode);
@@ -78,6 +80,9 @@ G92 Z0 ;reset z
 ;   stay at the line end: heater off, part fan 100 % until the nozzle is at 200C,
 ;   then a jerk in X to the parking position: tears off the cooled strand and seals the nozzle.
 ;   No E moves after the line: OrcaSlicer assumes an unretracted nozzle.
+;   Keep "M104 ... S0" and its "TEMPERATURE_WAIT ... MAXIMUM=200" free of timed commands
+;   (G1/G4/M400) in between: with ooze prevention OrcaSlicer inserts preheat M104 lines
+;   up to preheat_time before T commands, and one landing there would make the wait endless.
 ; Print start: OrcaSlicer travels to the first point of the print. There, right before the first
 ; extrusion, change_extrusion_role_gcode of the printer preset lowers the nozzle to Z0 (sealed),
 ; heats it and starts the print 5C below the target. See the end of this file for the exceptions.
@@ -129,7 +134,7 @@ SYNC_EXTRUDER_MOTION EXTRUDER=extruder1 MOTION_QUEUE=extruder1
 SET_DUAL_CARRIAGE CARRIAGE=0
 G28 X
 T[initial_extruder]
-M104 T{1 - initial_extruder} S{nozzle_temperature_initial_layer[1 - initial_extruder]} ; stays at print temperature, sealed in its parking position
+M104 T{1 - initial_extruder} S{nozzle_temperature_initial_layer[1 - initial_extruder] + (ooze_prevention ? standby_temperature_delta : 0)} ; standby (ooze prevention) or print temperature, sealed in its parking position
 
 {else}
 ; ===== one nozzle after the other =====
@@ -158,7 +163,7 @@ _SNAPMAKER_PARK_CARRIAGE ; jerk to the parking position tears off the strand and
 M204 S100
 G0 Z2 F240.0
 G92 E0
-M104 T0 S{nozzle_temperature_initial_layer[0]} ; stays at print temperature, sealed in its parking position
+M104 T0 S{nozzle_temperature_initial_layer[0] + (ooze_prevention ? standby_temperature_delta : 0)} ; standby (ooze prevention) or print temperature, sealed in its parking position
 {endif}
 
 {if is_extruder_used[1] and initial_extruder != 1}
@@ -183,7 +188,7 @@ _SNAPMAKER_PARK_CARRIAGE ; jerk to the parking position tears off the strand and
 M204 S100
 G0 Z2 F240.0
 G92 E0
-M104 T1 S{nozzle_temperature_initial_layer[1]} ; stays at print temperature, sealed in its parking position
+M104 T1 S{nozzle_temperature_initial_layer[1] + (ooze_prevention ? standby_temperature_delta : 0)} ; standby (ooze prevention) or print temperature, sealed in its parking position
 {endif}
 
 ; prime initial nozzle
@@ -220,7 +225,7 @@ G92 E0
 ; ===== print start =====
 {if has_wipe_tower or (ooze_prevention and standby_temperature_delta != 0 and (initial_extruder == 1 or is_extruder_used[1]))}
 ; OrcaSlicer needs the nozzle hot before its first travel (prime tower, or the waiting M109
-; of the ooze prevention in system process presets): heat up sealed beside the prime line.
+; of its ooze prevention when T1 is in use): heat up sealed beside the prime line.
 G0 Z2 F600
 G0 X{(initial_extruder == 0 ? 5 : 319)} Y125 F6840.0
 G0 Z0 F240.0                                 ; nozzle sealed on the bed

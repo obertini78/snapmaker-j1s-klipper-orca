@@ -22,7 +22,7 @@
 	"line_width": "0.84",
 	"max_volumetric_extrusion_rate_slope": "300",
 	"name": "0.40 Standard @Snapmaker J1 Klipper (0.8 nozzle)",
-	"ooze_prevention": "0",
+	"ooze_prevention": "1",
 	"outer_wall_line_width": "0.8",
 	"outer_wall_speed": "60",
 	"precise_z_height": "1",

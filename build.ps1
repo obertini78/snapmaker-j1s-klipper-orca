@@ -13,7 +13,8 @@
 
   Output:
     profiles/{printer,process,filament}/*.json         single presets (File > Import > Import Configs)
-    dist/Snapmaker-J1-Klipper.orca_printer             bundle with all presets (same import dialog)
+    dist/Snapmaker-J1-Klipper-<version>.orca_printer   bundle with all presets (same import dialog);
+                                                       bundles of earlier versions in dist/ are kept
 
   The output is deterministic: running the script twice produces byte-identical files.
 #>
@@ -192,7 +193,8 @@ $bundleJson = ConvertTo-PresetJson $bundle
 
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
-$zipPath = Join-Path $dist 'Snapmaker-J1-Klipper.orca_printer'
+# one file per release: only a rebuild of the same version replaces its file
+$zipPath = Join-Path $dist "Snapmaker-J1-Klipper-$($bundle['version']).orca_printer"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
 $stamp = New-Object DateTimeOffset 2026, 1, 1, 0, 0, 0, ([TimeSpan]::Zero)
