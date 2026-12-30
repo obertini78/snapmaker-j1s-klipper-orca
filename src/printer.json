@@ -16,9 +16,10 @@
 	"machine_max_jerk_z": ["1", "3", "1", "3"],
 	"machine_max_speed_x": ["300", "300", "300", "300"],
 	"machine_max_speed_y": ["300", "300", "300", "300"],
-	"nozzle_type": ["brass", "nil"],
+	"nozzle_type": ["hardened_steel", "hardened_steel"],
 	"printer_extruder_id": ["1", "2"],
 	"printer_extruder_variant": ["Direct Drive Standard", "Direct Drive Standard"],
 	"thumbnails": "48x48/PNG, 300x300/PNG",
-	"version": "2.4.2.0"
+	"version": "2.4.2.0",
+	"z_hop": ["0", "0"]
 }

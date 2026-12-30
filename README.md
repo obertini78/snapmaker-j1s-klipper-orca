@@ -78,7 +78,8 @@ differs from that preset only in these settings:
 | Max. acceleration retracting / E / Z | – | 3000 / 4000 / 40 | tuned on the printer |
 | Max. speed X / Y | 350 / 300 | 300 / 300 | the travel speed of the process presets. OrcaSlicer uses it only for the time estimate. The published `NORMAL` noise mode limits moves to 200 mm/s, so there the estimate is slightly too short unless that limit is raised in the printer's `SNAPMAKER_NOISE_MODE` macro. |
 | Max. jerk X / Y / Z / E | 10 | 2 / 2 / 1 / 1 | tuned on the printer; X is sent as `M205 V` → Klipper `square_corner_velocity` |
-| Nozzle type | – | brass | the nozzles these presets were tuned with |
+| Nozzle type | – | hardened steel (both) | the installed nozzles. The PETG filament presets were tuned with brass, see [there](#filament-preset--generic-petg-on-snapmaker-j1) |
+| Z-hop | 0.4 mm | 0 (both) | no lift on travels; a filament preset can still override it |
 | Thumbnails | 300×300 | 48×48 + 300×300 PNG | small preview for Mainsail/Fluidd/KlipperScreen file lists |
 | Start G-code | Snapmaker original | rewritten (see below) | |
 
@@ -152,8 +153,8 @@ like the system preset `0.12 Fine @Snapmaker J1 (0.4 nozzle)`:
 | Accelerations | default / inner wall / sparse and solid infill / travel 4000 mm/s², the printer preset's extruding limit. Higher values make OrcaSlicer show a warning. The others (outer wall, top surface, bridge, first layer) come from the system preset. |
 | Seam | aligned, back |
 | Sparse infill | gyroid |
-| Skirt / brim / prime tower | 4 skirt loops, no brim, no prime tower |
-| Support | off (interface filament 1 if you switch it on) |
+| Skirt / brim / prime tower | 1 skirt loop, no brim, no prime tower |
+| Support | off (if you switch it on, base and interface use the *Default* filament: the one in use, no extra toolchange) |
 | Overhangs | extra perimeters on overhangs, slow down for curled perimeters |
 | Arc fitting | off |
 | Max. volumetric extrusion rate slope | 300 mm³/s² |

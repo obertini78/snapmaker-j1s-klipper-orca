@@ -40,6 +40,14 @@ toolchange waits for the temperature to settle.
 - **Max. speed X / Y 300 mm/s** in the printer presets (was 200), the travel speed of the
   process presets. It only affects OrcaSlicer's time estimate: the printer's noise mode still
   sets the real limit, 200 mm/s in the published `NORMAL` mode.
+- **Z-hop off** in the printer presets for both extruders (was 0.4 mm, inherited). The PETG
+  filament presets already had it off.
+- **Nozzle type hardened steel** for both extruders (was brass for the first, not set for the
+  second). The filament temperatures are unchanged and were tuned with brass: hardened steel
+  may need about 5–10 °C more.
+- **Skirt:** 1 loop instead of 4 in all process presets.
+- **Support filament:** support/raft base and interface are set to *Default* in all process
+  presets (the interface was fixed to filament 1), so support uses the filament in use.
 - **Versioned bundle file:** the build writes `dist/Snapmaker-J1-Klipper-<version>.orca_printer`
   and keeps the bundles of earlier releases. The unversioned
   `dist/Snapmaker-J1-Klipper.orca_printer` is the 1.4.8 bundle.
