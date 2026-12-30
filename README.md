@@ -149,6 +149,7 @@ like the system preset `0.12 Fine @Snapmaker J1 (0.4 nozzle)`:
 | Layer height | 0.12 mm |
 | Line widths | outer wall 0.40, inner solid infill 0.45, top surface 0.38, support 0.40 |
 | Speeds | inner wall / sparse / solid infill / gap fill 120 mm/s, outer wall 60 mm/s |
+| Accelerations | default / inner wall / sparse and solid infill / travel 4000 mm/s², the printer preset's extruding limit. Higher values make OrcaSlicer show a warning. The others (outer wall, top surface, bridge, first layer) come from the system preset. |
 | Seam | aligned, back |
 | Sparse infill | gyroid |
 | Skirt / brim / prime tower | 4 skirt loops, no brim, no prime tower |
@@ -170,7 +171,7 @@ preset with the same nozzle and layer height, and on top of that:
 - The values `0.12 Fine` gets from *0.16 Optimal* are set explicitly, because the system
   presets differ in them: 3 walls, elephant foot 0.15, bridge flow 1, bridge 50 mm/s, support
   threshold 25°, first layer 50 mm/s, first-layer infill 80 mm/s.
-- Everything else is the same as in `0.12 Fine`: speeds, seam, infill, no support, no brim, no prime tower,
+- Everything else is the same as in `0.12 Fine`: speeds, accelerations, seam, infill, no support, no brim, no prime tower,
   overhang handling.
 
 | Nozzle | Layer heights (quality) | Outer wall | Inner wall / solid | Top surface | First layer width | Top shell |

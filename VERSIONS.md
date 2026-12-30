@@ -32,6 +32,11 @@ toolchange waits for the temperature to settle.
   with a waiting `M109`. The nozzle therefore heats up sealed beside the prime line and
   touches down only briefly on the first point of the print, as it already did with a prime
   tower. Prints with T0 only still heat up sealed on the exact start point.
+- **Accelerations match the printer preset:** the process presets now set the default, inner
+  wall, sparse infill, solid infill and travel acceleration to 4000 mm/s², the extruding limit
+  of the printer presets. Before, they inherited them from the Snapmaker system presets (up to
+  10000 mm/s², depending on the OrcaSlicer version), and OrcaSlicer warned that the
+  acceleration exceeds the printer's maximum.
 - **Versioned bundle file:** the build writes `dist/Snapmaker-J1-Klipper-<version>.orca_printer`
   and keeps the bundles of earlier releases. The unversioned
   `dist/Snapmaker-J1-Klipper.orca_printer` is the 1.4.8 bundle.
