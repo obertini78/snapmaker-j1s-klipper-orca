@@ -37,6 +37,9 @@ toolchange waits for the temperature to settle.
   of the printer presets. Before, they inherited them from the Snapmaker system presets (up to
   10000 mm/s², depending on the OrcaSlicer version), and OrcaSlicer warned that the
   acceleration exceeds the printer's maximum.
+- **Max. speed X / Y 300 mm/s** in the printer presets (was 200), the travel speed of the
+  process presets. It only affects OrcaSlicer's time estimate: the printer's noise mode still
+  sets the real limit, 200 mm/s in the published `NORMAL` mode.
 - **Versioned bundle file:** the build writes `dist/Snapmaker-J1-Klipper-<version>.orca_printer`
   and keeps the bundles of earlier releases. The unversioned
   `dist/Snapmaker-J1-Klipper.orca_printer` is the 1.4.8 bundle.

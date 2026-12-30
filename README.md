@@ -76,7 +76,7 @@ differs from that preset only in these settings:
 | Emit machine limits to G-code | yes | no | Klipper's limits come from `printer.cfg`. OrcaSlicer still uses the values below for its time estimate and caps the print accelerations in the G-code at the extruding limit (and at X / Y). |
 | Max. acceleration X / Y / extruding / travel | 10000 / 8000 / 10000 / 10000 | 8000 / 5000 / 4000 / 8000 | tuned on the printer |
 | Max. acceleration retracting / E / Z | – | 3000 / 4000 / 40 | tuned on the printer |
-| Max. speed X / Y | 350 / 300 | 200 / 200 | the speed of the noise mode the start G-code selects |
+| Max. speed X / Y | 350 / 300 | 300 / 300 | the travel speed of the process presets. OrcaSlicer uses it only for the time estimate. The published `NORMAL` noise mode limits moves to 200 mm/s, so there the estimate is slightly too short unless that limit is raised in the printer's `SNAPMAKER_NOISE_MODE` macro. |
 | Max. jerk X / Y / Z / E | 10 | 2 / 2 / 1 / 1 | tuned on the printer; X is sent as `M205 V` → Klipper `square_corner_velocity` |
 | Nozzle type | – | brass | the nozzles these presets were tuned with |
 | Thumbnails | 300×300 | 48×48 + 300×300 PNG | small preview for Mainsail/Fluidd/KlipperScreen file lists |
