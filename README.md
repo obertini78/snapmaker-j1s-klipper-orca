@@ -87,15 +87,13 @@ The end G-code is inherited **unchanged**. Its commands (`M104`, `T0`/`T1`, …)
 by the Snapmaker compatibility macros.
 
 The toolchange G-code ([`src/change_filament_gcode.gcode`](src/change_filament_gcode.gcode))
-is the Snapmaker original with two changes:
+is the Snapmaker original with one change: printing continues as soon as the new nozzle is 5 °C
+below its target, without waiting for the temperature to settle. OrcaSlicer's `M109` that
+follows (see below) then waits only for the last few degrees.
 
-- The old nozzle moves to its parking position at print height (`_SNAPMAKER_PARK_CARRIAGE`)
-  before the tool select. The move tears off the strand and seals the nozzle. The tool select
-  macro would otherwise lift Z by 2 mm first and pull thin strings. It still lifts afterwards,
-  in the parking position, so the new nozzle travels to the print 2 mm higher.
-- Printing continues as soon as the new nozzle is 5 °C below its target, without waiting for
-  the temperature to settle. OrcaSlicer's `M109` that follows (see below) then waits only for
-  the last few degrees.
+The parking is left to the printer's `T0`/`T1` macro: it lifts Z by 2 mm, parks the old nozzle
+above the print, switches the tool and lowers Z again. The new nozzle then travels to the
+print at print height.
 
 The process presets keep OrcaSlicer's **ooze prevention on** (`ooze_prevention = 1`), like the
 system process presets. They inherit its settings: a parked nozzle cools by 70 °C

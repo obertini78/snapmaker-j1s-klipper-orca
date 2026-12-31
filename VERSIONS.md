@@ -40,6 +40,10 @@ toolchange waits for the temperature to settle.
 - **Max. speed X / Y 300 mm/s** in the printer presets (was 200), the travel speed of the
   process presets. It only affects OrcaSlicer's time estimate: the printer's noise mode still
   sets the real limit, 200 mm/s in the published `NORMAL` mode.
+- **Toolchange:** the old nozzle no longer parks at print height before the tool select. The
+  printer's `T0`/`T1` macro lifts 2 mm first and then parks, so the hot nozzle does not cross
+  the print at print height. The lift can pull thin strings, which is why 1.4.7 had added the
+  extra parking move.
 - **Z-hop off** in the printer presets for both extruders (was 0.4 mm, inherited). The PETG
   filament presets already had it off.
 - **Nozzle type hardened steel** for both extruders (was brass for the first, not set for the
